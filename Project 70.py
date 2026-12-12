@@ -1,41 +1,88 @@
 #Students have to check the spread of values of different features using various Distribution charts.
+import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-import pandas as pd
 
-data = sns.load_dataset('penguins').dropna()
+sns.set_theme(style="whitegrid")
 
-labels = ['bill_length_mm', 'flipper_length_mm', 'body_mass_g']
+df = pd.read_csv('FuelConsumption.csv')
 
-for l in labels:
-    print("Box Plot - Distribution of", l)
-    sns.boxplot(y=data[l], palette='winter')
-    plt.title(f'Box Plot of {l}')
-    plt.show()
+print("--- Null Values Check ---")
+print(df.isnull().sum())
 
-for l in labels:
-    print("Violin Plot - Distribution of", l)
-    sns.violinplot(y=data[l], palette='winter')
-    plt.title(f'Violin Plot of {l}')
-    plt.show()
+print("\n--- Dataset Info ---")
+df.info()
 
-for l in labels:
-    print("Density Plot - Distribution of", l)
-    sns.kdeplot(x=data[l], fill=True, color='teal')
-    plt.title(f'Density Plot of {l}')
-    plt.show()
+print("\n--- Summary Statistics ---")
+print(df.describe())
 
-for l in labels:
-    print("Histogram - Distribution of", l)
-    plt.hist(x=data[l], bins=15, color='skyblue', edgecolor='black')
-    plt.title(f'Histogram of {l}')
-    plt.xlabel(l)
-    plt.ylabel('Frequency')
-    plt.show()
+quant_cols = [
+    'ENGINESIZE', 'CYLINDERS', 'FUELCONSUMPTION_CITY',
+    'FUELCONSUMPTION_HWY', 'FUELCONSUMPTION_COMB',
+    'FUELCONSUMPTION_COMB_MPG', 'CO2EMISSIONS'
+]
 
-for l in labels:
-    print("Dist Plot - Distribution of", l)
-    sns.histplot(data[l], kde=True, color='purple')
-    plt.title(f'Dist Plot of {l}')
-    plt.xlabel(l)
-    plt.show()
+plt.figure(figsize=(15, 12))
+for i, col in enumerate(quant_cols, 1):
+    plt.subplot(4, 2, i)
+    sns.boxplot(x=df[col], color='skyblue')
+    plt.title(f'Boxplot of {col}')
+plt.tight_layout()
+plt.show()
+
+plt.figure(figsize=(9, 5))
+sns.boxplot(data=df, x='FUELTYPE', y='CO2EMISSIONS', palette='Set2')
+plt.title('CO2 Emissions Distribution by Fuel Type (Boxplot)')
+plt.xlabel('Fuel Type (X=Regular, Z=Premium, D=Diesel, E=Ethanol E85)')
+plt.ylabel('CO2 Emissions (g/km)')
+plt.show()
+
+plt.figure(figsize=(14, 6))
+sns.boxplot(data=df, x='VEHICLECLASS', y='CO2EMISSIONS', palette='Set3')
+plt.title('CO2 Emissions Distribution by Vehicle Class (Boxplot)')
+plt.xlabel('Vehicle Class')
+plt.ylabel('CO2 Emissions (g/km)')
+plt.xticks(rotation=45, ha='right')
+plt.tight_layout()
+plt.show()
+
+plt.figure(figsize=(9, 5))
+sns.violinplot(data=df, x='FUELTYPE', y='CO2EMISSIONS', palette='Set2')
+plt.title('CO2 Emissions Distribution by Fuel Type (Violin Plot)')
+plt.xlabel('Fuel Type')
+plt.ylabel('CO2 Emissions (g/km)')
+plt.show()
+
+plt.figure(figsize=(14, 6))
+sns.violinplot(data=df, x='VEHICLECLASS', y='CO2EMISSIONS', palette='Set3')
+plt.title('CO2 Emissions Distribution by Vehicle Class (Violin Plot)')
+plt.xlabel('Vehicle Class')
+plt.ylabel('CO2 Emissions (g/km)')
+plt.xticks(rotation=45, ha='right')
+plt.tight_layout()
+plt.show()
+
+plt.figure(figsize=(15, 12))
+for i, col in enumerate(quant_cols, 1):
+    plt.subplot(4, 2, i)
+    sns.kdeplot(data=df, x=col, fill=True, color='teal')
+    plt.title(f'Density Plot of {col}')
+plt.tight_layout()
+plt.show()
+
+df[quant_cols].hist(bins=25, figsize=(15, 12), color='coral', edgecolor='black')
+plt.suptitle('Histograms of All Quantitative Features', fontsize=16)
+plt.tight_layout()
+plt.show()
+
+print("\n--- Skewness Values ---")
+print(df[quant_cols].skew())
+
+plt.figure(figsize=(15, 12))
+for i, col in enumerate(quant_cols, 1):
+    plt.subplot(4, 2, i)
+    sns.histplot(data=df, x=col, kde=True, color='purple', bins=25)
+    skew_val = df[col].skew()
+    plt.title(f'Distribution of {col} (Skewness: {skew_val:.2f})')
+plt.tight_layout()
+plt.show()
